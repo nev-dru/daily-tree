@@ -1,0 +1,22 @@
+{
+	"name": "nev-dru",
+	"version": "1.0.0",
+	"title": "Productivity tree",
+	"placement": {
+		"x": "left",
+		"y": "top"
+	},
+	"order": 40,
+	"reads": [
+		"tasks.board"
+	],
+	"sql": [
+		"v_tasks_v1",
+		"v_task_time_v1",
+		"v_task_events_v1",
+		"v_projects_v1",
+		"v_usage_v1",
+		"v_cards_v1",
+		"v_card_threads_v1"
+	]
+}

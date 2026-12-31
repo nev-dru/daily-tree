@@ -1,0 +1,768 @@
+.tree {
+	position: relative;
+	font-family: var(--font-ui);
+	min-width: 0;
+}
+.tree [hidden] {
+	display: none !important;
+}
+.tree .say span {
+	font-family: var(--font-mono);
+	font-size: var(--text-xs);
+	color: var(--fg-3);
+	line-height: 1.5;
+}
+.tree .sky {
+	display: grid;
+	position: relative;
+}
+.tree .sky > canvas {
+	grid-area: 1/1;
+	display: block;
+	width: 100%;
+}
+.tree .art {
+	aspect-ratio: 276/360;
+	outline: none;
+	border-radius: var(--radius-s);
+	background: #05050c;
+	cursor: grab;
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+.tree .art.loose {
+	touch-action: none;
+}
+.tree .words {
+	pointer-events: none;
+}
+.tree button {
+	appearance: none;
+	border: 0;
+	background: none;
+	padding: 2px 4px;
+	margin: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-family: var(--font-ui);
+	font-size: var(--text-xs);
+	color: var(--fg-2);
+	border-radius: var(--radius-s);
+	cursor: default;
+	min-height: 0;
+	min-width: 0;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+.tree button:hover {
+	background: var(--bg-3);
+}
+.tree button:disabled {
+	opacity: 0.35;
+}
+.tree .art:focus-visible,
+.tree button:focus-visible,
+.tree :is(.by, .span, .naming input, .pull select):focus-visible {
+	outline: none;
+	box-shadow: var(--focus-ring);
+}
+.tree .zoom {
+	position: absolute;
+	right: 4px;
+	top: 4px;
+	display: grid;
+	gap: 2px;
+}
+.tree .zoom button {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	justify-content: center;
+	font-size: var(--text-base);
+	color: #c9cde8;
+	background: rgba(16, 16, 30, 0.72);
+	cursor: pointer;
+}
+@media (pointer: coarse) {
+	.tree .zoom button {
+		width: 32px;
+		height: 32px;
+	}
+}
+.tree .days {
+	display: block;
+	width: 100%;
+	height: 46px;
+	margin-top: var(--space-1);
+	border-radius: var(--radius-s);
+	background: #05050c;
+	cursor: pointer;
+}
+.tree .tally {
+	margin: 2px 0 0;
+	height: 18px;
+	overflow: hidden;
+	font-size: var(--text-xs);
+	line-height: 18px;
+	color: var(--fg-3);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.tree .tally b {
+	font-weight: 500;
+	color: var(--fg-1);
+}
+.tree .nav,
+.tree .grow {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	margin-top: var(--space-2);
+}
+.tree .nav button,
+.tree .play {
+	padding: 4px 7px;
+	font-size: var(--text-sm);
+	cursor: pointer;
+}
+.tree .nav [data-lv] {
+	flex: 1;
+	justify-content: center;
+}
+.tree .nav button[aria-pressed="true"],
+.tree .tune[aria-expanded="true"],
+.tree .turns[aria-pressed="true"],
+.tree :is(.key, .chip)[aria-pressed="true"],
+.tree [role="tab"][aria-selected="true"] {
+	background: var(--accent-dim);
+	color: var(--fg-1);
+}
+.tree .grow {
+	gap: var(--space-2);
+	margin-top: var(--space-1);
+}
+.tree .play {
+	background: var(--bg-3);
+	color: var(--fg-1);
+	min-width: 104px;
+	justify-content: center;
+}
+.tree :is(.grow, .shows) label,
+.tree .pane > label,
+.tree .ticks label {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: var(--text-sm);
+	color: var(--fg-2);
+}
+.tree .shows,
+.tree .head,
+.tree .where {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.tree .shows {
+	gap: 6px;
+	margin-top: var(--space-1);
+}
+.tree .by,
+.tree .span,
+.tree .naming input,
+.tree .pull select {
+	font-family: var(--font-ui);
+	font-size: var(--text-sm);
+	color: var(--fg-1);
+	background: var(--bg-1);
+	border: 1px solid var(--line-2);
+	border-radius: var(--radius-s);
+	padding: 3px 4px;
+	margin: 0;
+}
+.tree .labels,
+.tree .chart {
+	accent-color: var(--accent);
+	margin: 0;
+}
+.tree .tune {
+	flex: none;
+}
+.tree .keys {
+	display: grid;
+	grid-template-columns: 149px 1fr;
+	margin-top: var(--space-2);
+}
+.tree .key {
+	gap: 3px;
+	padding: 2px 0;
+}
+.tree .key canvas {
+	width: 23px;
+	height: 23px;
+}
+.tree .key b,
+.tree .chip b {
+	font-family: var(--font-mono);
+	font-weight: 500;
+	color: var(--fg-1);
+}
+.tree .key b {
+	min-width: 3ch;
+	text-align: right;
+}
+.tree .chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--space-2);
+	height: 63px;
+	overflow: hidden;
+	align-content: flex-start;
+	margin-top: var(--space-2);
+	padding-top: var(--space-1);
+	border-top: 1px solid var(--line-1);
+}
+.tree .chip {
+	padding: 2px 0;
+}
+.tree .chip i {
+	width: 9px;
+	height: 9px;
+	border-radius: var(--radius-pill);
+}
+.tree .chips span {
+	font-size: var(--text-xs);
+	color: var(--fg-3);
+	line-height: 1.8;
+}
+.tree .say {
+	margin-top: var(--space-2);
+	height: 69px;
+	overflow: hidden;
+}
+.tree .say b {
+	display: -webkit-box;
+	-webkit-line-clamp: 1;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	font-size: var(--text-sm);
+	font-weight: 500;
+	line-height: 1.4;
+	color: var(--fg-1);
+}
+.tree .say span {
+	display: block;
+	white-space: pre-line;
+}
+.tree .pop {
+	position: absolute;
+	z-index: 2;
+	left: 0;
+	right: 0;
+	height: 69px;
+	overflow: hidden;
+	background: var(--bg-0);
+	pointer-events: none;
+	font-size: var(--text-xs);
+	line-height: 17px;
+	color: var(--fg-2);
+}
+.tree .pop > * {
+	display: block;
+	margin: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.tree .pop b {
+	font-size: var(--text-sm);
+	font-weight: 500;
+	color: var(--fg-1);
+}
+.tree .pop:has(.full) {
+	height: auto;
+	min-height: 69px;
+}
+.tree .pop > .full {
+	white-space: normal;
+}
+.tree .pop > .n2 {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	white-space: normal;
+}
+.tree .pop u {
+	text-decoration: none;
+}
+.tree .pop canvas {
+	width: 20px;
+	height: 20px;
+	margin: -3px 2px -3px -2px;
+	vertical-align: middle;
+}
+.tree .pop i {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: var(--radius-pill);
+	margin-right: 4px;
+}
+.tree .pop :is(p, div) {
+	display: flex;
+	gap: 0 10px;
+}
+.tree .pop p {
+	text-overflow: clip;
+}
+.tree .pop div {
+	justify-content: space-between;
+}
+.tree .undo:disabled {
+	cursor: default;
+}
+.tree.plain :is(.keys, .chips, .say) {
+	display: none;
+}
+.tree.types:not(.tuned) .keys {
+	display: grid;
+}
+.tree.grouped:not(.tuned) .chips {
+	display: flex;
+}
+.tree.bare:not(.flat) .days,
+.tree.flat .shows label:has(.chart) {
+	display: none;
+}
+@media (hover: none) {
+	.tree .say {
+		display: block;
+	}
+}
+@media (hover: hover) {
+	.tree.plain:not(:hover, .tuned, :has(:focus-visible)) :is(.nav, .grow, .shows, .zoom) {
+		opacity: 0;
+	}
+}
+.tree input[type="range"] {
+	accent-color: var(--accent);
+	margin: 0;
+	width: 100%;
+	min-width: 0;
+}
+.tree .sl {
+	display: grid;
+	grid-template-columns: 84px minmax(0, 1fr) 44px;
+	gap: var(--space-2);
+	align-items: center;
+	font-size: var(--text-sm);
+	color: var(--fg-2);
+	height: 22px;
+}
+.tree .sl output,
+.tree .pull output {
+	font-family: var(--font-mono);
+	font-size: var(--text-xs);
+	color: var(--fg-3);
+	text-align: right;
+}
+.tree :is(.key, .chip) {
+	cursor: pointer;
+}
+.tree .none {
+	display: none;
+	margin: 0 0 var(--space-2);
+	font-size: var(--text-xs);
+	color: var(--fg-3);
+}
+.tree.flat .none {
+	display: block;
+}
+.tree.flat :is(.sky, .grow) {
+	display: none;
+}
+.tree.flat .days {
+	margin-top: 0;
+}
+.tree .range {
+	display: inline-flex;
+	align-items: center;
+	flex: 1;
+	justify-content: center;
+	gap: 2px;
+}
+.tree .span {
+	width: 46px;
+	box-sizing: border-box;
+	font-family: var(--font-mono);
+	text-align: right;
+	appearance: textfield;
+}
+.tree .span::-webkit-inner-spin-button {
+	appearance: none;
+}
+.tree.tuned > :not(.sky, .dials, .pop) {
+	display: none !important;
+}
+.tree .dials {
+	position: relative;
+	container-type: inline-size;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	margin-top: var(--space-2);
+}
+.tree .head {
+	flex: none;
+	padding-bottom: 3px;
+	border-bottom: 1px solid var(--line-1);
+	font-size: var(--text-sm);
+	color: var(--fg-1);
+}
+.tree [role="tablist"] {
+	flex: 1;
+}
+.tree :is(.done, .takeback),
+.tree .shut {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	justify-content: center;
+}
+.tree :is(.rows, .kinds, .all, .pane) {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+	scrollbar-width: thin;
+	padding: var(--space-1) 3px var(--space-1) 0;
+}
+.tree .hint {
+	flex: none;
+	margin: 0;
+	padding-top: var(--space-1);
+	border-top: 1px solid var(--line-1);
+	min-height: 51px;
+	font-size: var(--text-xs);
+	line-height: 17px;
+	color: var(--fg-3);
+}
+.tree .reset {
+	display: flex;
+	margin-left: auto;
+}
+.tree .dials:not([data-tab="tree"]) .hint {
+	display: none;
+}
+.tree [role="tablist"] {
+	display: flex;
+	gap: 2px;
+}
+.tree [role="tab"] {
+	padding: 4px 7px;
+	font-size: var(--text-sm);
+	cursor: pointer;
+}
+.tree .kinds,
+.tree .all,
+.tree .pane {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-auto-rows: max-content;
+	gap: 3px;
+}
+.tree .ev {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 133px;
+	gap: 3px;
+}
+.tree :is(.pick, .drop, .opt, .ages button, .forall, .whole, .go button, .naming button, .lose) {
+	font-size: var(--text-sm);
+	color: var(--fg-1);
+	background: var(--bg-2);
+	cursor: pointer;
+}
+.tree :is(.pick, .drop, .opt, .ages button, .forall, .whole, .go button, .naming button, .lose):hover {
+	background: var(--bg-3);
+}
+.tree .pick {
+	gap: 5px;
+	min-height: 28px;
+	padding: 2px;
+}
+.tree .pick:disabled {
+	background: none;
+	opacity: 1;
+	color: var(--fg-3);
+	cursor: default;
+}
+.tree .pick canvas {
+	flex: none;
+	width: 24px;
+	height: 24px;
+}
+.tree .pick:disabled canvas {
+	visibility: hidden;
+}
+.tree .drop {
+	justify-content: space-between;
+	gap: 2px;
+	padding: 2px 4px 2px 7px;
+}
+.tree .drop svg {
+	flex: none;
+	color: var(--fg-3);
+}
+.tree :is(.pick, .drop) span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.tree .pick[aria-expanded="true"],
+.tree :is(.ages button, .opt)[aria-pressed="true"] {
+	background: var(--accent-dim);
+}
+.tree :is(.pick, .ages, .opt) canvas {
+	border-radius: var(--radius-s);
+	background: #05050c;
+}
+.tree .done {
+	margin-right: 3px;
+}
+.tree .takeback:not(:disabled) {
+	color: var(--fg-1);
+	cursor: pointer;
+}
+.tree .pane {
+	gap: 6px;
+}
+.tree .go {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+}
+.tree :is(.kinds, .rows) > .go {
+	margin-bottom: 3px;
+}
+.tree :is(.go, .naming) button {
+	padding: 4px 8px;
+}
+.tree :is(.using, .told, .whose, .part) {
+	margin: 0;
+	font-size: var(--text-sm);
+	line-height: 1.4;
+	color: var(--fg-2);
+	overflow-wrap: anywhere;
+}
+.tree .using b {
+	font-weight: 500;
+	color: var(--fg-1);
+}
+.tree .told:empty {
+	display: none;
+}
+.tree .part {
+	padding-top: var(--space-1);
+}
+.tree .naming {
+	display: flex;
+	gap: 3px;
+}
+.tree .naming input {
+	flex: 1;
+	min-width: 0;
+	padding: 3px 6px;
+}
+.tree :is(.shelf, .sets) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 3px;
+}
+.tree .look {
+	display: flex;
+	gap: 3px;
+}
+.tree .look .opt {
+	flex: 1;
+}
+.tree .look .opt > span:first-child {
+	overflow-wrap: anywhere;
+}
+.tree .look .three canvas {
+	width: 38px;
+	height: 38px;
+}
+.tree .lose {
+	flex: none;
+	width: 24px;
+	padding: 0;
+	justify-content: center;
+	color: var(--fg-2);
+}
+.tree .inks {
+	display: grid;
+	grid-template-columns: repeat(8, minmax(0, 1fr));
+	gap: 4px;
+	padding: 3px;
+}
+.tree .inks button {
+	height: 24px;
+	padding: 0;
+	cursor: pointer;
+}
+.tree .inks button[aria-pressed="true"] {
+	outline: 2px solid var(--fg-1);
+	outline-offset: 1px;
+}
+.tree .dots {
+	flex: none;
+	display: flex;
+	gap: 3px;
+	padding-right: 6px;
+}
+.tree .dots i {
+	width: 11px;
+	height: 11px;
+	border-radius: var(--radius-pill);
+}
+.tree .how {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-2);
+	padding: var(--space-1) 0 var(--space-4);
+}
+.tree .ages {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 3px;
+}
+.tree .ages button {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+	gap: 0;
+	padding: 2px 2px 4px;
+	font-size: var(--text-xs);
+}
+.tree .ages canvas {
+	width: 100%;
+	aspect-ratio: 25/21;
+	margin-bottom: 2px;
+}
+.tree .ages span + span {
+	color: var(--fg-3);
+}
+.tree .where {
+	gap: var(--space-2);
+	min-height: 34px;
+}
+.tree :is(.where p, .plainly) {
+	margin: 0;
+	font-size: var(--text-xs);
+	line-height: 17px;
+	color: var(--fg-3);
+}
+.tree :is(.whole, .forall) {
+	flex: none;
+	padding: 4px 8px;
+}
+.tree .forall {
+	justify-self: start;
+}
+.tree .pulls {
+	display: grid;
+	grid-template-columns: auto minmax(48px, 1fr) 36px;
+	align-items: center;
+	gap: 4px var(--space-2);
+}
+.tree .pull {
+	display: contents;
+	font-size: var(--text-sm);
+	color: var(--fg-2);
+}
+.tree .pull select {
+	grid-column: 2 / 4;
+	min-width: 0;
+}
+.tree .ticks {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+	gap: 3px var(--space-2);
+}
+.tree .ticks label {
+	gap: 6px;
+	white-space: nowrap;
+}
+.tree .ticks input {
+	flex: none;
+	accent-color: var(--accent);
+	margin: 0;
+}
+.tree .types {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	background: var(--bg-0);
+}
+.tree .title {
+	padding: 4px 0;
+}
+.tree .shut {
+	margin-right: 3px;
+}
+.tree .opt {
+	justify-content: space-between;
+	min-height: 34px;
+	padding: 2px 2px 2px 8px;
+	text-align: left;
+	white-space: normal;
+}
+.tree .opt em {
+	display: block;
+	font-style: normal;
+	font-size: var(--text-xs);
+	color: var(--fg-3);
+}
+.tree .three {
+	flex: none;
+	display: flex;
+	gap: 2px;
+}
+.tree .three canvas {
+	width: 48px;
+	height: 48px;
+}
+@container (max-width: 262px) {
+	.tree [role="tab"] {
+		padding: 4px;
+	}
+	.tree .go button {
+		padding: 4px 6px;
+	}
+	.tree .look .three canvas {
+		width: 32px;
+		height: 32px;
+	}
+	.tree .ev {
+		grid-template-columns: minmax(0, 1fr) 123px;
+	}
+	.tree .pick canvas {
+		display: none;
+	}
+	.tree .pick {
+		padding-left: 5px;
+	}
+	.tree .ev button {
+		font-size: var(--text-xs);
+	}
+}
+.tree-failed {
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--fg-2);
+}
