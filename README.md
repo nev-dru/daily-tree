@@ -43,7 +43,7 @@ Every flower is drawn from the numbers Infinitary recorded for that piece of wor
 <tr><td width="25%">4 minutes of work<br>1 turn<br>0.3M tokens<br>no waiting</td><td width="25%">30 minutes of work<br>6 turns<br>3M tokens<br>10 minutes waiting</td><td width="25%">2 hours of work<br>14 turns<br>15M tokens<br>1 hour waiting</td><td width="25%">8 hours of work<br>34 turns<br>100M tokens<br>8 hours waiting</td></tr>
 </table>
 
-Each number does one thing. In the rows below, only that number changes.
+Each number has its own effect. In the rows below, only that number changes.
 
 **Turns add parts**, up to 34. Here they add pyramids.
 
@@ -84,17 +84,17 @@ Each number does one thing. In the rows below, only that number changes.
 
 <table>
 <tr><td colspan="5"><img src="pictures/grows-extras.webp" alt="Five lanterns: one with curls on its stem, one with red thorns, one with small panes, one with gold rods, one with a pale ring under it"></td></tr>
-<tr><td width="20%"><b>Curls</b><br>your replies<br>(here 5)</td><td width="20%"><b>Thorns</b><br>failed or stopped runs<br>(here 6)</td><td width="20%"><b>Panes</b><br>cards<br>(here 3)</td><td width="20%"><b>Gold rods</b><br>rounds of review<br>(here 6)</td><td width="20%"><b>Ring</b><br>high priority</td></tr>
+<tr><td width="20%"><b>Curls</b><br>your replies<br>(here 5)</td><td width="20%"><b>Thorns</b><br>failed or stopped runs<br>(here 6)</td><td width="20%"><b>Panes</b><br>cards shown to you<br>(here 3)</td><td width="20%"><b>Gold rods</b><br>rounds of review<br>(here 6)</td><td width="20%"><b>Ring</b><br>high priority</td></tr>
 </table>
 
-You can make each of these stronger, weaker or turn it off, for each event on its own.
+For each event you can strengthen, weaken or turn off the effect of turns, tokens and waiting, set the size, keep one number of sides for every model, and leave out any of these extras.
 
 ## The tree
 
-| Week | Today |
-| --- | --- |
-| ![The last seven days lit at the top of the tree](pictures/week.webp) | ![Today's branch up close, with single flowers easy to see](pictures/today.webp) |
-| **Week** lights the last seven days. A box sets any span from 2 to 180 days. | **Today** moves in on one branch. The pointed buds are work still running, and a ring marks what waits on you. |
+<table>
+<tr><td width="50%"><img src="pictures/week.webp" alt="The last seven days lit at the top of the tree"></td><td width="50%"><img src="pictures/today.webp" alt="Today's branch up close, with single flowers easy to see"></td></tr>
+<tr><td><b>Week</b> lights the last seven days. A box sets any span from 2 to 180 days.</td><td><b>Today</b> moves in on one branch. The pointed buds are work still running, and an orange ring marks what waits on you.</td></tr>
+</table>
 
 **Watch it grow** plays your days from the first to the last, and the slider beside it stops at any moment:
 
