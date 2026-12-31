@@ -10,19 +10,27 @@ All pictures on this page are drawn by the panel's own code. The projects, tasks
 
 There are thirteen flowers. Nine are crystal flowers, and their parts change with the numbers of the work. Here each one has the same numbers: 14 turns, 12 million tokens and no waiting.
 
-| Star crystal | City globe | Turning frames |
-| --- | --- | --- |
-| ![A ball of long pointed crystals](pictures/flower-star.webp) | ![A round globe covered in stepped towers](pictures/flower-globe.webp) | ![Square frames stacked into a funnel](pictures/flower-frames.webp) |
-| **Lantern** | **Forking stars** | **Eyed plumes** |
-| ![A round lantern of curved ribs, open at the top](pictures/flower-lantern.webp) | ![A branching head with a four-pointed star at each tip](pictures/flower-forks.webp) | ![A fan of plumes, each with a diamond-shaped eye](pictures/flower-plumes.webp) |
-| **Breaking shell** | **Stacked pyramids** | **Crystal tower** |
-| ![Square plates flying apart around a bright center](pictures/flower-shell.webp) | ![Large and small pyramids hung together](pictures/flower-pyramid.webp) | ![A tall tower of thin tiers with small crystals along its edges](pictures/flower-tower.webp) |
+<table>
+<tr><td colspan="3"><img src="pictures/flowers-1.webp" alt="A ball of long pointed crystals, a round globe covered in stepped towers, and square frames stacked into a funnel"></td></tr>
+<tr><td width="33%"><b>Star crystal</b></td><td width="33%"><b>City globe</b></td><td width="33%"><b>Turning frames</b></td></tr>
+</table>
+
+<table>
+<tr><td colspan="3"><img src="pictures/flowers-2.webp" alt="A round lantern of curved ribs, a branching head with a four-pointed star at each tip, and a fan of plumes with diamond-shaped eyes"></td></tr>
+<tr><td width="33%"><b>Lantern</b></td><td width="33%"><b>Forking stars</b></td><td width="33%"><b>Eyed plumes</b></td></tr>
+</table>
+
+<table>
+<tr><td colspan="3"><img src="pictures/flowers-3.webp" alt="Square plates flying apart around a bright center, large and small pyramids hung together, and a tall tower of thin tiers"></td></tr>
+<tr><td width="33%"><b>Breaking shell</b></td><td width="33%"><b>Stacked pyramids</b></td><td width="33%"><b>Crystal tower</b></td></tr>
+</table>
 
 Four are simple buds. They change only in size, by the time the work took.
 
-| Simple star | Simple globe | Simple cage | Simple burst |
-| --- | --- | --- | --- |
-| ![A star of wide glass points](pictures/flower-simple-star.webp) | ![A glass globe in a net of lit corners](pictures/flower-simple-globe.webp) | ![A cube and an octahedron of wire around a small core](pictures/flower-simple-cage.webp) | ![Thin rays with a light at each end](pictures/flower-simple-burst.webp) |
+<table>
+<tr><td colspan="4"><img src="pictures/flowers-simple.webp" alt="A star of wide glass points, a glass globe in a net of lit corners, a cube and an octahedron of wire around a small core, and thin rays with a light at each end"></td></tr>
+<tr><td width="25%"><b>Simple star</b></td><td width="25%"><b>Simple globe</b></td><td width="25%"><b>Simple cage</b></td><td width="25%"><b>Simple burst</b></td></tr>
+</table>
 
 You choose which flower stands for each of seven events: a pull request merged, work merged locally, a plan or answer delivered, work finished with no merge, a pull request opened, your choice on a card, and work dropped or replaced. The color comes from what you color the tree by.
 
@@ -90,15 +98,17 @@ You can make each of these stronger, weaker or turn it off, for each event on it
 
 **Watch it grow** plays your days from the first to the last, and the slider beside it stops at any moment:
 
-| Early | Later | Nearly there |
-| --- | --- | --- |
-| ![A small tree with its first branches](pictures/grow-1.webp) | ![The same tree about half grown](pictures/grow-2.webp) | ![The same tree with its newest branches still to come](pictures/grow-3.webp) |
+<table>
+<tr><td colspan="3"><img src="pictures/grow.webp" alt="A small tree with its first branches, the same tree about half grown, and the same tree with its newest branches still to come"></td></tr>
+<tr><td width="33%"><b>Early</b></td><td width="33%"><b>Later</b></td><td width="33%"><b>Nearly there</b></td></tr>
+</table>
 
 **Color by** paints the same tree by what you want to know. The picture at the top is colored by type of work. Model and time taken are there too.
 
-| Project | Tokens used | Waiting on you |
-| --- | --- | --- |
-| ![The tree with a color for each project](pictures/color-project.webp) | ![The tree colored by how many tokens each piece of work used](pictures/color-tokens.webp) | ![The tree colored by how long each piece of work waited for an answer](pictures/color-waiting.webp) |
+<table>
+<tr><td colspan="3"><img src="pictures/colors.webp" alt="The same tree three times: with a color for each project, colored by tokens used, and colored by time waiting for an answer"></td></tr>
+<tr><td width="33%"><b>Project</b></td><td width="33%"><b>Tokens used</b></td><td width="33%"><b>Waiting on you</b></td></tr>
+</table>
 
 ## Labels and counts
 
@@ -108,16 +118,17 @@ The other pictures have **Labels** off. With Labels on, the tree shows the date 
 
 ## Adjust the look
 
-| Peacock | Frost | Winding vines | Night of lanterns |
-| --- | --- | --- | --- |
-| ![Turquoise and red flowers on a dark blue sky](pictures/preset-peacock.webp) | ![Straight pink branches with pale stars](pictures/preset-frost.webp) | ![Tightly curled branches with pink and green flowers](pictures/preset-winding-vines.webp) | ![Orange and red flowers with a warm glow](pictures/preset-night-of-lanterns.webp) |
+<table>
+<tr><td colspan="4"><img src="pictures/presets.webp" alt="Four trees: turquoise and red flowers on a dark blue sky, straight pink branches with pale stars, tightly curled branches with pink and green flowers, and orange and red flowers with a warm glow"></td></tr>
+<tr><td width="25%"><b>Peacock</b></td><td width="25%"><b>Frost</b></td><td width="25%"><b>Winding vines</b></td><td width="25%"><b>Night of lanterns</b></td></tr>
+</table>
 
 These are four of the eight **presets** that come with the panel, all on the same work. The menu under the tree changes each part:
 
-| Presets | Flowers | Colors | Tree |
-| --- | --- | --- | --- |
-| ![The Presets tab with a list of presets](pictures/menu-presets.webp) | ![The Flowers tab with a flower for each kind of event](pictures/menu-flowers.webp) | ![The Colors tab with eight colors and sets of colors](pictures/menu-colors.webp) | ![The Tree tab with its sliders](pictures/menu-tree.webp) |
-| Pick a preset, save your own, or randomize everything. | Choose a flower for each kind of event. | Change any of the eight colors, or take a whole set. | Set height, bloom size, wildness, twist, stars and more. |
+<table>
+<tr><td colspan="4"><img src="pictures/menus.webp" alt="The four tabs of the menu: a list of presets, a flower for each kind of event, eight colors with sets of colors, and the sliders of the tree"></td></tr>
+<tr><td width="25%"><b>Presets</b><br>Pick a preset, save your own, or randomize everything.</td><td width="25%"><b>Flowers</b><br>Choose a flower for each kind of event.</td><td width="25%"><b>Colors</b><br>Change any of the eight colors, or take a whole set.</td><td width="25%"><b>Tree</b><br>Set height, bloom size, wildness, twist, stars and more.</td></tr>
+</table>
 
 ## What it reads
 
