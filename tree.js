@@ -344,6 +344,7 @@ export function plant(root, host) {
 			t.i = i;
 			t.h = w ? w.h : 1;
 			t.k = w ? w.k : null;
+			if (w) Object.assign(t, { full: w.full, whole: w.whole, pic: w.pic });
 			t.v = -1;
 			t.slot = slotOf(t.p);
 			t.shown = 0;
@@ -724,10 +725,16 @@ export function plant(root, host) {
 		if (sent) W3.things(thing, things.length);
 		return busy;
 	}
-	let owed = false;
-	function blooms(L, g, lit) {
-		const by = new Map(), close = [];
+	let owed = false, pic = 0;
+	// From how many dots a simple bud and a crystal flower have their full shape, and how many ms one shape takes to become the other.
+	const LINE = [13, 34], BLEND = 320;
+	function blooms(L, g, lit, dt, calm) {
+		// The middle is on the trunk, at a height that stays when a hand takes hold of the tree.
+		const by = new Map(), close = [], parts = [], deep = (p) => dot3(add3(L.eye, p, -1), L.z), flat = hypot(L.z[0], L.z[2]),
+			mid = [0, (cam.core || cam.at)[1], 0], hub = deep(mid);
 		let n = 0;
+		pic++;
+		owed = false;
 		const put = (t, key, make) => {
 			if (!by.has(key)) by.set(key, { make, l: [] });
 			by.get(key).l.push(t.i);
@@ -738,30 +745,49 @@ export function plant(root, host) {
 			const p = [0, 1, 2].map((j) => lerp(t.a[j], t.b[j], g)), [x, y, z] = L.px(p), r = (t.size * look.sign * L.f * L.h) / 2 / z;
 			t.px = r;
 			if (z <= 0 || x < -r - 9 || x > L.w + r + 9 || y < -r - 9 || y > L.h + r + 9) continue;
-			if (t.q.live) put(t, "cell", () => LIVE);
-			else if (t.bud) {
-				const far = r * L.dots < 13;
-				put(t, t.bud + "/" + t.slot + "/" + +far, () => solidOf(t.bud, t.slot, far));
-			} else if (r * L.dots < 34) farOne(t);
-			else close.push(t);
+			if (t.q.live) {
+				put(t, "cell", () => LIVE);
+				continue;
+			}
+			// A turn moves a flower nearer and further, so its size now must not choose its shape. It gets the full one when it would be large enough at the nearest place of a turn round the trunk, and keeps it until no turn and no tilt could bring it near that size.
+			const line = LINE[+!t.bud], most = r * L.dots * z;
+			if (most >= line * (deep([0, p[1], 0]) - flat * hypot(p[0], p[2]))) t.full = true;
+			else if (most < 0.76 * line * (hub - hypot(...add3(p, mid, -1)))) t.full = false;
+			if (t.bud) {
+				const key = t.bud + "/" + t.slot + "/";
+				show(t, t.full, key + 0, () => solidOf(t.bud, t.slot, false), key + 1, () => solidOf(t.bud, t.slot, true));
+			} else if (t.full || (t.whole > 0 && t.pic === pic - 1)) close.push(t);
+			else flower(t, false);
 		}
-		function farOne(t) {
-			put(t, t.farAs, solidFor(t.farAs));
+		// One shape never takes the other's place in one picture: the new one comes as a veil over the old one, and once both are there the old one goes the same way.
+		function show(t, on, near, makeNear, far, makeFar) {
+			const to = +!!on, step = dt / BLEND;
+			t.whole = calm || t.pic !== pic - 1 ? to : t.whole + max(-step, min(step, to - t.whole));
+			t.pic = pic;
+			const k = t.whole;
+			if (k >= 0.5) put(t, near, makeNear);
+			else put(t, far, makeFar);
+			if (k <= 0 || k >= 1) return;
+			parts.push(k < 0.5 ? [near, makeNear, t.i, (2 * k) ** 2] : [far, makeFar, t.i, (2 - 2 * k) ** 2]);
+			owed = true;
+		}
+		function flower(t, on) {
+			show(t, on, t.nearAs, solidFor(t.nearAs), t.farAs, solidFor(t.farAs));
 		}
 		let room = NEAR, fresh = 0;
-		owed = false;
 		for (const t of close.sort((a, b) => b.px - a.px)) {
 			const code = t.nearAs, size = W3.sizeOf(code);
-			if (room <= 0) farOne(t);
-			else if (!size && fresh >= 3 && !by.has(code)) {
+			if (!size && fresh >= 3 && !by.has(code)) {
 				owed = true;
-				farOne(t);
+				t.whole = 0;
+				flower(t, false);
 			} else {
-				if (!by.has(code)) {
+				const fits = room > 0;
+				if (fits && !by.has(code)) {
 					room -= size || 3e5;
 					if (!size) fresh++;
 				}
-				put(t, code, solidFor(code));
+				flower(t, t.full && fits);
 			}
 		}
 		const list = new Float32Array(n), batches = [];
@@ -772,9 +798,9 @@ export function plant(root, host) {
 			at += l.length;
 		}
 		const more = [],
-			add = (key, make, l) => {
+			add = (key, make, l, veil) => {
 				if (l.length) {
-					batches.push([key, make, list.length + more.length, l.length]);
+					batches.push([key, make, list.length + more.length, l.length, veil]);
 					more.push(...l);
 				}
 			};
@@ -787,6 +813,7 @@ export function plant(root, host) {
 				}
 				for (const [c, l] of same) add(k + c, markOf(k, c), l);
 			}
+		for (const [key, make, i, veil] of parts) add(key, make, [i], veil);
 		add("floor", () => FLOOR, [things.length]);
 		if (lit)
 			add("spark", () => SPARK, things.filter((t) => t.f > 0.02 || (t.q.live && t.shown > 0 && stateOf(t.q) === 1)).map((t) => t.i));
@@ -935,10 +962,10 @@ export function plant(root, host) {
 			y = h / 2 - (dot3(d, L.y) * L.f * h) / 2 / z;
 		return { aura: c.map((v, i) => 0.05 * v + [0.03, 0.026, 0.085][i]), heart: [x / w, 1 - y / h, (0.62 * S.top * L.scale) / h] };
 	}
-	function draw(now, g, calm, dots = D, cv = cam, w = W, h = tall()) {
+	function draw(now, dt, g, calm, dots = D, cv = cam, w = W, h = tall()) {
 		const L = Object.assign(lens(cv, w, h), { dots }), s = tail(), secs = calm ? 0.6 : (now / 1000) % 3600, flow = calm ? 0 : look.flow;
 		W3.draw({
-			L, ...blooms(L, g, flow > 0 && lights()), flow, shade: look.shade, dots, ...aura(L, w, h), morph: g,
+			L, ...blooms(L, g, flow > 0 && lights(), dt, calm), flow, shade: look.shade, dots, ...aura(L, w, h), morph: g,
 			near: max(30, L.mid - S.deep), deep: max(L.mid + S.deep, max(30, L.mid - S.deep) + 1.3 * S.deep), now: secs,
 			time: grow.u < 1 ? grow.a + grow.u * (grow.b - grow.a - 1 + s) : 1e9, until: grow.b, glow: look.glow, stars: look.stars,
 			back: look.back, mist: 0.95, thin: 0.42 * dots, fine: 0.4 * dots, sub: L.scale > 1.3 ? 3 : 2, view: [cv.yaw, cv.pitch, 0],
@@ -1020,7 +1047,7 @@ export function plant(root, host) {
 		if (!calm && live) slow = true;
 		if (light1(now, dt)) busy = true;
 		const L = view();
-		draw(now, g, calm);
+		draw(now, dt, g, calm);
 		if (owed) busy = true;
 		forget();
 		if (skyline(dt)) busy = true;
