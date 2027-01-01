@@ -408,13 +408,23 @@ function Plant(cv, keep = 20e6) {
 						g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
 						g.depthMask(false);
 					}
-					for (const [key, make, from, n] of batches) {
+					// veil: how solid a batch is drawn over what is there already.
+					for (const [key, make, from, n, veil = 1] of batches) {
 						const m = mesh(key, make), c = glass ? m.ng : m.ns;
 						if (!c || !n) continue;
 						g.bindVertexArray(m.vao);
 						g.bindBuffer(g.ARRAY_BUFFER, ids);
 						g.vertexAttribPointer(3, 1, g.FLOAT, false, 0, from * 4);
+						if (veil < 1) {
+							g.enable(g.BLEND);
+							g.blendColor(0, 0, 0, veil);
+							g.blendFunc(g.CONSTANT_ALPHA, glass ? g.ONE : g.ONE_MINUS_CONSTANT_ALPHA);
+						}
 						g.drawElementsInstanced(g.TRIANGLES, c, g.UNSIGNED_SHORT, glass ? m.ns * 2 : 0, n);
+						if (veil < 1) {
+							g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+							if (!glass) g.disable(g.BLEND);
+						}
 					}
 				}
 				g.depthMask(true);
