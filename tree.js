@@ -208,6 +208,7 @@ export function plant(root, host) {
 	const tall = () => min(look.heightPx, most);
 	const state = {
 			level: 2, date: today, span: clampSpan(host.span), hover: null, spot: null, only: null, held: null, free: false, moved: false,
+			wide: false, // drawn out by hand past the days of its view: the picture then shows the whole tree
 			turns: false,
 		},
 		reachOf = () => max(7, state.span);
@@ -606,7 +607,9 @@ export function plant(root, host) {
 		const at = num(state.date);
 		return days.filter((d) => !d.out && (level === 2 || (level === 1 ? d.i <= at && d.i > at - 7 : d.i === at)));
 	};
-	const eventsOf = (level = state.level) => {
+	// the days a replay and every count cover: those the picture shows
+	const covers = () => (state.wide ? 2 : state.level);
+	const eventsOf = (level = covers()) => {
 		const s = new Set(setOf(level).map((d) => d.day));
 		return events.filter((e) => s.has(e.day));
 	};
@@ -890,13 +893,14 @@ export function plant(root, host) {
 	function visit(t, side = sideFor(t)) {
 		if (!stay) remember("visit");
 		stay = { id: t.q.id, yaw: side.yaw, pitch: side.pitch, far: side.far };
-		state.free = state.moved = false;
+		state.free = state.moved = state.wide = false;
 		state.hover = state.spot = state.only = null;
 		grip = target = null;
 		spun = 0;
 		loose();
 		fly = still() ? null : { from: cam, t0: stamp(), ms: 1300 };
 		touched = stamp();
+		range();
 		refresh();
 	}
 	function leaveFlower() {
@@ -907,15 +911,8 @@ export function plant(root, host) {
 		if (garden) garden.left();
 	}
 	const near1 = (y, to) => y + TAU * round((to - y) / TAU);
-	function goal() {
-		if (target) return target;
-		const it = stay && things.find((t) => t.q.id === stay.id);
-		if (it) return (target = { at: heartOf(it), yaw: stay.yaw, pitch: stay.pitch, far: stay.far });
-		const now = cam ? cam.yaw : S.face, set = setOf(), pad = PAD();
-		if (state.level === 2) {
-			const f = wholeFrame();
-			return (target = { at: [0, f.at[1], 0], yaw: now, pitch: 0.1, far: f.far });
-		}
+	// what the view of some days has to hold: their branches and their flowers
+	function partsOf(set) {
 		const pts = [];
 		for (const d of set) {
 			const l = S.limbs.find((l) => l.d === d);
@@ -929,6 +926,26 @@ export function plant(root, host) {
 				for (const o of [[b, 0, 0], [-b, 0, 0], [0, b, 0], [0, -b, 0], [0, 0, b], [0, 0, -b]])
 					pts.push(add3(t.end, o));
 			}
+		return pts;
+	}
+	// framed round the trunk, so that all of it stays in the picture while the tree turns all the way round
+	function roundTrunk(pts) {
+		const all = pts.flatMap(([x, y, z]) => {
+			const r = hypot(x, z);
+			return [[r, y, 0], [-r, y, 0], [0, y, r], [0, y, -r]];
+		});
+		return frameOf(all, 0, 0.1, PAD());
+	}
+	function goal() {
+		if (target) return target;
+		const it = stay && things.find((t) => t.q.id === stay.id);
+		if (it) return (target = { at: heartOf(it), yaw: stay.yaw, pitch: stay.pitch, far: stay.far });
+		const now = cam ? cam.yaw : S.face, set = setOf(), pad = PAD();
+		if (state.level === 2) {
+			const f = wholeFrame();
+			return (target = { at: [0, f.at[1], 0], yaw: now, pitch: 0.1, far: f.far });
+		}
+		const pts = partsOf(set);
 		if (!pts.length) return (target = { at: [0, 100, 0], yaw: now, pitch: 0.1, far: 400 });
 		let best = null;
 		for (let i = 0; i < 16; i++) {
@@ -944,11 +961,7 @@ export function plant(root, host) {
 			const cost = f.far * (1 + 0.04 * abs(yaw - now)) * (1 + 0.012 * over);
 			if (!best || cost < best.cost) best = { yaw, cost };
 		}
-		const all = pts.flatMap(([x, y, z]) => {
-				const r = hypot(x, z);
-				return [[r, y, 0], [-r, y, 0], [0, y, r], [0, y, -r]];
-			}),
-			f = frameOf(all, 0, 0.1, pad);
+		const f = roundTrunk(pts);
 		return (target = { at: [0, f.at[1], 0], yaw: best.yaw, pitch: 0.1, far: f.far });
 	}
 	const between = (a, b, t) => ({
@@ -1263,7 +1276,7 @@ export function plant(root, host) {
 		}
 		const most = max(8, ...full.values()), u = usual(),
 			key = JSON.stringify([
-				W, known, trouble, [...by].map(([i, m]) => [i, ...m]), most, u, at, from, state.level, state.date, state.free, o,
+				W, known, trouble, [...by].map(([i, m]) => [i, ...m]), most, u, at, from, state.level, state.date, state.free, state.wide, o,
 				look.color, INKS.join(),
 			]);
 		if (key === rowKey) return false;
@@ -1337,7 +1350,7 @@ export function plant(root, host) {
 				? `<b>${o.k ? n + " " + SIGN[o.k][0].replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()) : n + " finished"}</b>${o.p ? " in " + esc(nameOf(o.p)) : o.g != null ? ", " + esc(groupName(o.g)) : ""}, ${day ? (day === today ? "today" : short(day)) : o.k === "push" ? "not counted as finishes" : part(n, done(all).length) + " of all"}`
 				: day
 					? `<b>${n} finished</b> ${day === today ? "today so far" : short(day)}${n && vs ? ", " + vs : ""}`
-					: `<b>${n} finished</b> ${state.level < 2 ? heading() : young() ? "since " + short(str(starts)) + ", the record's first day" : heading().replace(/^Last/, "in the last") + (u ? `, ${u} on a usual day` : "")}`;
+					: `<b>${n} finished</b> ${covers() < 2 ? heading() : young() ? "since " + short(str(starts)) + ", the record's first day" : heading().replace(/^Last/, "in the last") + (u ? `, ${u} on a usual day` : "")}`;
 		c.setAttribute("aria-label", `Finishes on each of the last ${many} days. ${$(".tally").textContent}`);
 		return false;
 	}
@@ -1409,10 +1422,10 @@ export function plant(root, host) {
 	const young = () => starts != null && starts > num(today) - state.span + 1;
 	const eventsOn = (day) => events.filter((e) => e.day === day);
 	const heading = () => {
-		const set = setOf();
-		return state.level === 0
+		const level = covers(), set = setOf(level);
+		return level === 0
 			? (state.date === today ? "Today, " : "") + long(state.date)
-			: state.level === 1 && set.length
+			: level === 1 && set.length
 				? `${short(set[0].day)} to ${short(set.at(-1).day)}`
 				: `Last ${plural(state.span, "day", "days")}`;
 	};
@@ -1420,7 +1433,7 @@ export function plant(root, host) {
 	function counts() {
 		const list = shown(), have = perProject(done(list)), sets2 = grouped() ? groupsIn(done(list)) : null,
 			key = JSON.stringify([
-				known, list.length, have, have.map(([p]) => nameOf(p)), state.level, state.date, state.span, state.free, today,
+				known, list.length, have, have.map(([p]) => nameOf(p)), state.level, state.date, state.span, state.free, state.wide, today,
 				grow.run > 0, grow.u < 1, look.color, INKS.join(),
 			]);
 		if (key === counted) return;
@@ -1475,23 +1488,23 @@ export function plant(root, host) {
 		$(".scrub").value = grow.u;
 	}
 	function say() {
-		const list = shown(), e = list.at(-1);
+		const list = shown(), level = covers(), e = list.at(-1);
 		let top, low;
-		if (!state.level) titled(state.date);
+		if (!level) titled(state.date);
 		if (grow.u < 1) {
 			top = e ? titleOf(e) || eventName(e) : "The first finish comes next";
 			low = e ? `${long(e.day)}, ${clock(e.at)}, ${nameOf(e.p)}\n${sum(list)}` : "";
 		} else if (!known) {
 			top = trouble || "Reading the record";
 			low = "";
-		} else if (!list.length && !state.level && state.date !== today) {
+		} else if (!list.length && !level && state.date !== today) {
 			const n = (sub) => more().filter((e) => e.day === state.date && e.sub === sub).length;
 			top = "Nothing finished that day";
 			low = [n("choice") && plural(n("choice"), "choice on a card", "choices on cards"), n("drop") && `${n("drop")} dropped or replaced`].filter(Boolean).join(", ");
 		} else if (!list.length) {
 			top = "Nothing finished yet";
 			low = nowSay();
-		} else if (state.level) {
+		} else if (level) {
 			const n = new Set(done(list).map((e) => e.day)).size, b = busiest(list);
 			top = `${done(list).length} finished in ${plural(n, "day", "days")}`;
 			low = `${b ? `Busiest ${long(b[0])} with ${b[1]}` : "Only pushes so far"}\nA usual day has ${usual()}, today ${done(events.filter((e) => e.day === today)).length} so far\n${nowSay()}`;
@@ -1576,7 +1589,7 @@ export function plant(root, host) {
 				`<div><b>${tint(o.p)}</b><span>${sum(l)}</span></div>` +
 				row(`${part(n, done(all).length)} of finishes, ${hours(l)} or ${part(time(l), time(all))} of crew work`) +
 				row(ofKind(l)) +
-				row(b && state.level ? `Busiest ${long(b[0])} with ${b[1]}` : "");
+				row(b && covers() ? `Busiest ${long(b[0])} with ${b[1]}` : "");
 		}
 		box.innerHTML = html;
 		box.hidden = false;
@@ -1602,14 +1615,14 @@ export function plant(root, host) {
 		state.level = level;
 		state.date = date;
 		state.hover = state.spot = state.only = null;
-		state.free = state.moved = false;
+		state.free = state.moved = state.wide = false;
 		grip = null;
 		loose();
 		told = "";
 		target = null;
 		spun = 0;
 		if (cam && !still()) fly = { from: cam, t0: stamp(), ms: 1300 };
-		if (!grow.run && grow.u >= 1) range();
+		range(); // an unfinished replay goes on with the days that are shown now
 		refresh();
 	}
 	function range() {
@@ -1681,6 +1694,11 @@ export function plant(root, host) {
 		handAt = [px, py];
 		fly = null;
 	}
+	// drawn out past the frame that Today or Week has by itself, or past that of the whole tree. A hand that only trembles is not
+	const beyond = () => {
+		const pts = partsOf(setOf());
+		return view().mid > 1.03 * min(whole || wholeFrame().far, pts.length ? roundTrunk(pts).far : Infinity);
+	};
 	// A limit only stops a zoom, it never pushes the tree.
 	function zoomBy(f, px = W / 2, py = tall() / 2) {
 		if (!cam) return;
@@ -1693,6 +1711,11 @@ export function plant(root, host) {
 			loose();
 			counted = "";
 			counts();
+		}
+		if (f > 1 && covers() < 2 && beyond()) {
+			state.wide = true;
+			range();
+			refresh();
 		}
 		touched = stamp();
 		wake();
@@ -1766,7 +1789,7 @@ export function plant(root, host) {
 		noted = of;
 		if (!cam || same) return;
 		const was = fly && target ? { ...target } : cam;
-		views.push({ cam: was, level: state.level, date: state.date, free: state.free, moved: state.moved });
+		views.push({ cam: was, level: state.level, date: state.date, free: state.free, moved: state.moved, wide: state.wide });
 		if (views.length > 40) views.shift();
 		$(".undo").disabled = false;
 	}
@@ -1776,7 +1799,7 @@ export function plant(root, host) {
 		noted = "";
 		if (!v) return;
 		leaveFlower();
-		Object.assign(state, { level: v.level, date: v.date, free: v.free, moved: v.moved, hover: null, spot: null, only: null });
+		Object.assign(state, { level: v.level, date: v.date, free: v.free, moved: v.moved, wide: v.wide, hover: null, spot: null, only: null });
 		loose();
 		told = "";
 		spun = 0;
@@ -1786,7 +1809,7 @@ export function plant(root, host) {
 			cam = v.cam;
 			fly = null;
 		} else fly = { from: cam, t0: stamp(), ms: 420 };
-		if (!grow.run && grow.u >= 1) range();
+		range(); // an unfinished replay goes on with the days that are shown now
 		refresh();
 	}
 	const record = recordOf(host.read), KIND_OF = { merged: "pr", landed: "local", push: "push" }, stops = new Set(), timers = new Set();
