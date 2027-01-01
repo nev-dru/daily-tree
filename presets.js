@@ -89,7 +89,7 @@ export function presetsOf(root, garden, tree) {
 	// A preset is in use for as long as nothing in it was changed. One that says nothing of a slider fits any place of it.
 	function using() {
 		const now = word();
-		return (mine().find(([, w]) => w === now)?.[0] ?? (PRESETS.find((p) => now.startsWith(p.word)) || { name: "" }).name);
+		return (mine().find(([, w]) => now.startsWith(w))?.[0] ?? (PRESETS.find((p) => now.startsWith(p.word)) || { name: "" }).name);
 	}
 	const row = (name, w, yours) =>
 		`<div class="look"><button type="button" class="opt" data-word="${w}" data-name="${esc(name)}"><span>${esc(name)}</span><span class="three">${canvas.repeat(FACES.length)}</span></button>${yours ? `<button type="button" class="lose" data-lose="${esc(name)}" aria-label="Delete the preset ${esc(name)}" title="Delete">${cross}</button>` : ""}</div>`;

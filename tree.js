@@ -2,7 +2,7 @@ import { TAU, add3, burstsOf, clamp, cross3, dot3, ease, frac, hash, lerp, mix3,
 import { FLOOR, LIVE, REACH, SPARK, solidOf } from "./solids";
 import { Plant, lens } from "./gl";
 import { flowersOf } from "./flowers";
-import { FIRST as NEON, OPENING, OPENING_COLOR, SLIDERS, SLOW, asInks, lookOf as readWord, saved, withOwn, wordOf } from "./looks";
+import { FIRST as NEON, OPENING, OPENING_COLOR, SLIDERS, SLOW, asInks, isTime, lookOf as readWord, saved, withOwn, wordOf } from "./looks";
 import {
 	EVENTS,
 	EXTRA,
@@ -37,11 +37,12 @@ const { abs, ceil, exp, floor, hypot, max, min, round, sin, sqrt } = Math, stamp
 // At 180 days a frame still takes about 12 ms on a fast laptop; at 365 single blooms can no longer be told apart.
 const MOST_DAYS = 180;
 const START = {
-	heightPx: 360, sign: 0.85, wild: 1, pace: 1.1, wood: 0.3, shade: 1.5, flow: 1.6, glow: 0.1, stars: 1, back: 1, growS: 120, turn: 2,
-	twist: 2, thick: 0.65, labels: 0, color: 0, chart: 1,
+	heightPx: 360, sign: 0.85, wild: 1, pace: 1.1, wood: 0.3, shade: 1.5, flow: 1.6, glow: 0.1, stars: 1, back: 1, budS: 30, growS: 120,
+	turn: 2, bloom: 1, twist: 2, thick: 0.65, labels: 0, color: 0, chart: 1,
 };
 const DIALS = [
-	["growS", "Growing time", 0, SLOW.length - 1, 1, "How long Watch it grow takes. A new finish grows in a tenth of it."],
+	["budS", "Bud grow time", 0, SLOW.length - 1, 1, "How long a new bud or bloom takes to grow after a change."],
+	["growS", "Replay time", 0, SLOW.length - 1, 1, "How long Watch it grow takes to replay the tree."],
 	["heightPx", "Height", 200, 900, 10, "How tall the picture is."],
 	["sign", "Bloom size", 0.2, 5, 0.05, "How large every bloom is. Longer work still has the larger one."],
 	[
@@ -66,7 +67,9 @@ const clampSpan = (n) => round(clamp(Number(n) || 30, 2, MOST_DAYS));
 const lookOf = (v) => {
 	const out = { ...START };
 	for (const [k, , least, most] of [...DIALS, ["labels", "", 0, 1], ["color", "", 0, 5], ["chart", "", 0, 1]])
-		if (v && Number.isFinite(v[k])) out[k] = k === "growS" ? v[k] : clamp(v[k], least, most);
+		if (v && Number.isFinite(v[k])) out[k] = isTime(k) ? v[k] : clamp(v[k], least, most);
+	// Kept from when one slider set both times.
+	if (v && !Number.isFinite(v.budS) && Number.isFinite(v.growS)) out.budS = v.growS;
 	return out;
 };
 
@@ -79,7 +82,7 @@ export function opening({ look, flowers, presets }) {
 	wear(next);
 	return {
 		look: { v: 9, ...old, ...next.tree, color: OPENING_COLOR }, flowers: worn(), inks: next.inks,
-		presets: (look || flowers) && was !== OPENING && !saved(list, name) ? withOwn(list, name, was) : list,
+		presets: (look || flowers) && !was.startsWith(OPENING) && !saved(list, name) ? withOwn(list, name, was) : list,
 	};
 }
 
@@ -231,7 +234,7 @@ export function plant(root, host) {
 				.join(", ") || "Nothing active"
 		);
 	};
-	const openMs = () => max(2600, min(60000, look.growS * 100));
+	const openMs = () => look.budS * 1000;
 	const still = () => parseFloat(getComputedStyle(root).getPropertyValue("--dur-slow")) === 0;
 	const FIRST = new Map();
 	let before = 0;
@@ -348,10 +351,11 @@ export function plant(root, host) {
 				[...a.slice(0, 4), ...b.slice(0, 4), ...a.slice(4), ...b.slice(4), ...light(tipInk(t.q)), 1, 0, STATE(t.q), seed, 0],
 				24 * i,
 			);
-			if (w && w.q.live && !t.q.live) {
+			// What ends a task takes the place of its bud, and grows like any other. A branch it pushed or a choice on its card is there at once, beside the bud.
+			if (w && w.q.live && !t.q.live && !(t.q.ev.born && (t.q.k !== "push" || t.q.ev.sub === "drop"))) {
 				t.q.ev.born = 0;
 				t.flash = now;
-			} else t.flash = w ? w.flash : 0;
+			} else t.flash = w && w.q.live === t.q.live ? w.flash : 0;
 			const ll = lineOf.get(t.ll), tl = lineOf.get(ll && ll.from), sl = stemOf.get(t);
 			t.way = sl ? [[sl, 0, sl.len]] : [];
 			if (sl && tl && ll) {
@@ -606,6 +610,11 @@ export function plant(root, host) {
 		return events.filter((e) => s.has(e.day));
 	};
 	const tail = () => max(1.2, min(12, (grow.b - grow.a) * 0.05));
+	function opened(b, now) {
+		const v = still() ? 1 : clamp((now - b.start) / openMs());
+		if (v >= 1) b.start = 0;
+		return v;
+	}
 	function grown(e, now) {
 		let v = 1;
 		if (grow.u < 1 && e.i >= grow.a && e.i < grow.b) {
@@ -613,7 +622,7 @@ export function plant(root, host) {
 			v = clamp((grow.u * (grow.b - grow.a - 1 + s) - (e.i - grow.a)) / s);
 		}
 		if (e.born) {
-			const t = (now - e.born) / openMs();
+			const t = still() ? 1 : (now - e.born) / openMs();
 			if (t >= 1) {
 				e.born = 0;
 				landed = true;
@@ -647,9 +656,10 @@ export function plant(root, host) {
 		things.forEach((t, i) => {
 			const mine = set.has(t.d) || state.free, near = set.has(t.d) ? 1 : state.free ? 0.55 : 0.17,
 				small = mine || (pick && pick(t)) ? 1 : 0.6, aim = pick ? (pick(t) ? 1.3 : near * DIM) : near;
-			let v = t.q.live ? (grow.u < 1 ? 0 : 1) : grown(t.q.ev, now);
+			let v = t.q.live ? (grow.u < 1 ? 0 : t.q.start ? opened(t.q, now) : 1) : grown(t.q.ev, now);
 			if (t.d.out && leave) v = min(v, 1 - clamp((now - leave.t0) / 1500));
-			if (v > 0 && v < 1) busy = true;
+			// A bud, or a finish that grows for minutes, needs no more pictures than active work.
+			if (v > 0 && v < 1 && !t.q.live && !(t.q.ev.born && look.budS > 60)) busy = true;
 			glide(t, aim);
 			if (t.k == null) t.k = small;
 			if (abs(small - t.k) > 0.004) {
@@ -1007,7 +1017,7 @@ export function plant(root, host) {
 			cam = turned(0.00005 * look.turn * dt, 0, trunk());
 			slow = true;
 		}
-		if (!calm && under().length) slow = true;
+		if (!calm && live) slow = true;
 		if (light1(now, dt)) busy = true;
 		const L = view();
 		draw(now, g, calm);
@@ -1941,12 +1951,14 @@ export function plant(root, host) {
 				if (now === seen) return;
 				seen = now;
 				trouble = "";
-				const had = new Set(REC.map((e) => e.key + e.k + e.at));
+				const had = new Map(REC.map((e) => [e.key + e.k + e.at, e.born]));
 				REC = order([...REC.filter((e) => e.at < at), ...rows.map(eventOf).map(dress)]);
 				for (const e of REC) {
 					slotOf(e.p);
 					if (e.k !== "push" && !FIRST.has(e.p)) FIRST.set(e.p, e.at);
 					if (starts == null) starts = num(e.day);
+					// The record answers with new rows: a finish that still grows goes on.
+					if (had.get(e.key + e.k + e.at)) e.born = had.get(e.key + e.k + e.at);
 					if (
 						!first && !had.has(e.key + e.k + e.at) && isNew(e.at)
 					)
@@ -1980,6 +1992,7 @@ export function plant(root, host) {
 			lost();
 		}
 	}
+	let boarded = false;
 	stops.add(
 		host.board((v) => {
 			const byId = new Map(v.projects.map((p) => [p.id, p]));
@@ -1996,10 +2009,16 @@ export function plant(root, host) {
 				else b.gone = true;
 			}
 			buds = under();
-			for (const t of next) if (!buds.some((b) => b.key === t.key)) buds.push(bud(t));
+			for (const t of next) {
+				if (buds.some((b) => b.key === t.key)) continue;
+				const b = bud(t);
+				buds.push(b);
+				if (boarded && known && grow.u >= 1 && isNew(Date.now())) b.start = stamp();
+			}
+			boarded = true;
 			if (state.hover && state.hover.live && !buds.includes(state.hover)) state.hover = null;
 			const now = under().map((b) => b.key);
-			// The board often lets go of a task a moment before its finish reaches the record. Its bud waits for it, so the bloom opens there.
+			// The board often lets go of a task a moment before its finish reaches the record. Its bud waits for it, so the bloom grows there.
 			if (known && now.some((k) => !was.includes(k))) gather();
 			else {
 				restand();
@@ -2118,9 +2137,9 @@ export function plant(root, host) {
 	function dials() {
 		for (const s of $$("[data-look]")) {
 			const k = s.dataset.look;
-			s.value = k === "growS" ? SLOW.findLastIndex((v) => v <= look[k]) : look[k];
+			s.value = isTime(k) ? SLOW.findLastIndex((v) => v <= look[k]) : look[k];
 			s.parentNode.querySelector("output").textContent =
-				k === "growS"
+				isTime(k)
 					? GROWS(look[k])
 					: k === "heightPx" ? look[k] + " px" : k === "turn" && !look[k] ? "off" : round(look[k] * 100) + "%";
 		}
@@ -2199,7 +2218,7 @@ export function plant(root, host) {
 		s.oninput = () => {
 			const k = s.dataset.look;
 			shop.step(DIALS.find((d) => d[0] === k)[1], k);
-			look[k] = k === "growS" ? SLOW[s.value] : +s.value;
+			look[k] = isTime(k) ? SLOW[s.value] : +s.value;
 			touched = stamp();
 			restyle();
 			stage();
