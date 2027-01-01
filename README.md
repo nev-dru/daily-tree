@@ -127,7 +127,7 @@ These are four of the eight **presets** that come with the panel, all on the sam
 
 <table>
 <tr><td colspan="4"><img src="pictures/menus.webp" alt="The four tabs of the menu: a list of presets, a flower for each kind of event, eight colors with sets of colors, and the sliders of the tree"></td></tr>
-<tr><td width="25%"><b>Presets</b><br>Pick a preset, save your own, or randomize everything.</td><td width="25%"><b>Flowers</b><br>Choose a flower for each kind of event.</td><td width="25%"><b>Colors</b><br>Change any of the eight colors, or take a whole set.</td><td width="25%"><b>Tree</b><br>Set height, bloom size, wildness, twist, stars and more.</td></tr>
+<tr><td width="25%"><b>Presets</b><br>Pick a preset, save your own, or randomize everything.</td><td width="25%"><b>Flowers</b><br>Choose a flower for each kind of event.</td><td width="25%"><b>Colors</b><br>Change any of the eight colors, or take a whole set.</td><td width="25%"><b>Tree</b><br>Set how long a new bud and the replay take to grow, height, bloom size, wildness, twist, stars and more.</td></tr>
 </table>
 
 ## What it reads

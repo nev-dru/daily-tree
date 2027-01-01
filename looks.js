@@ -10,23 +10,25 @@ const TYPES = [
 	"simpleStar", "simpleGlobe", "simpleCage", "simpleBurst", "star", "globe", "frames", "lantern", "forks", "plumes", "shell", "pyramid",
 	"tower", "none",
 ];
+// bloom has no slider here. It holds its place, because looks saved by a version of the panel that has one may be brought over.
 export const SLIDERS = {
 	sign: [0.2, 5, 0.05], wild: [0, 3, 0.05], thick: [0.1, 5, 0.05], twist: [0, 10, 0.05], wood: [0, 3, 0.05], shade: [0, 6, 0.1],
 	flow: [0, 6, 0.1], glow: [0, 4, 0.05], stars: [0, 3, 0.05], back: [0, 3, 0.05], pace: [0, 5, 0.05], growS: [0, 12, 1],
-	heightPx: [200, 900, 10], turn: [0, 10, 0.1],
+	heightPx: [200, 900, 10], turn: [0, 10, 0.1], bloom: [0.5, 3, 0.05], budS: [0, 12, 1],
 };
 const NAMES = Object.keys(SLIDERS);
-// The times the tree can take to grow, in seconds. Their order is part of a word too.
+// The times the replay (growS) and a new bud or bloom (budS) can take, in seconds. Their order is part of a word too.
 export const SLOW = [2, 5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600, 7200, 14400];
+export const isTime = (k) => k === "growS" || k === "budS";
 export const SIZES = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.2, 1.4, 1.7, 2];
 const FLAGS = ["sprouts", "thorns", "leaves", "stamens", "heart"];
 
 export const nearest = (list, v) => list.reduce((best, x, i) => (abs(x - v) < abs(list[best] - v) ? i : best), 0);
 const quarter = (v) => clamp(round(v * 4), 0, 8),
-	stepOf = (k, v) => (k === "growS" ? nearest(SLOW, v) : round((v - SLIDERS[k][0]) / SLIDERS[k][2])),
+	stepOf = (k, v) => (isTime(k) ? nearest(SLOW, v) : round((v - SLIDERS[k][0]) / SLIDERS[k][2])),
 	valueAt = (k, i) => {
 		const [least, most, by] = SLIDERS[k];
-		return k === "growS" ? SLOW[min(i, SLOW.length - 1)] : +clamp(least + by * i, least, most).toFixed(2);
+		return isTime(k) ? SLOW[min(i, SLOW.length - 1)] : +clamp(least + by * i, least, most).toFixed(2);
 	};
 
 export const wordOf = ({ types, tunes, inks, tree }) =>
@@ -44,7 +46,7 @@ export const wordOf = ({ types, tunes, inks, tree }) =>
 	NAMES.filter((k) => tree[k] !== undefined).map((k) => stepOf(k, tree[k]).toString(36).padStart(2, "0")).join("");
 
 export function lookOf(word) {
-	const m = /^a([0-9a-z]{49})\.([0-9a-f]{48})\.((?:[0-9a-z]{2}){10,14})$/.exec(String(word));
+	const m = /^a([0-9a-z]{49})\.([0-9a-f]{48})\.((?:[0-9a-z]{2}){10,16})$/.exec(String(word));
 	if (!m) return null;
 	const types = {}, tunes = {};
 	KINDS.forEach((id, i) => {
@@ -210,6 +212,7 @@ export function anyInks() {
 	}
 	return best;
 }
+// Chance leaves Bud grow time alone: it is not how the tree looks.
 const READABLE = {
 	sign: [0.6, 1.3], wild: [0, 2.6], thick: [0.4, 1.1], twist: [0.5, 4.5], wood: [0.15, 0.8], shade: [0.6, 2.6], flow: [0.6, 2.8],
 	glow: [0, 0.5], stars: [0.2, 2], back: [0.2, 1.8], pace: [0, 4.5], growS: [2, 7], heightPx: [320, 700], turn: [0.5, 5],
